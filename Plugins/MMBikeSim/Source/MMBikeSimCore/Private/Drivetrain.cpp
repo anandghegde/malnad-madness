@@ -80,36 +80,47 @@ FDrivetrainResult StepDrivetrain(
         ClutchEngage *= 0.1f;
     }
 
-    const float OmegaEng = InOutState.EngineRPM * (kTwoPi / 60.0f);
-    const float OmegaGb = InOutState.RearWheel.SpinRate * TotalRatio;
-    const float SlipOmega = OmegaEng - OmegaGb;
-    const float MaxClutch = Bike.ClutchMaxTorqueNm * ClutchEngage;
-    const float ClutchTorqueEng = Clamp(Bike.ClutchStiffness * SlipOmega, -MaxClutch, MaxClutch);
-
-    const float EngTorque = SampleEngineTorqueNm(Bike, InOutState.EngineRPM, EffThrottle);
-    const float EngAlpha = (EngTorque - ClutchTorqueEng) / std::max(0.01f, Bike.EngineInertiaKgM2);
-    const float NextOmegaEng = Clamp(OmegaEng + EngAlpha * Dt,
-                                     Bike.IdleRPM * (kTwoPi / 60.0f),
-                                     Bike.RedlineRPM * 1.04f * (kTwoPi / 60.0f));
-    InOutState.EngineRPM = NextOmegaEng * (60.0f / kTwoPi);
-    InOutState.ClutchSlip = SlipOmega;
-
-    Out.RearDriveTorqueNm = ClutchTorqueEng * TotalRatio;
-
     // Independent front & rear/stunt brakes (oppose wheel rotation direction)
+    const float PrevRearSpin = InOutState.RearWheel.SpinRate;
     const float RearBrakeInput = Clamp(Input.RearBrake, 0.0f, 1.0f);
     const float FrontBrakeInput = Clamp(Input.FrontBrake, 0.0f, 1.0f);
     Out.FrontBrakeTorqueNm = FrontBrakeInput * Bike.FrontBrakeMaxNm;
     Out.RearBrakeTorqueNm = RearBrakeInput * Bike.RearBrakeMaxNm;
+    const float RearBrakeSigned = (std::fabs(PrevRearSpin) > 0.05f)
+        ? -std::copysign(Out.RearBrakeTorqueNm, PrevRearSpin)
+        : 0.0f;
 
-    // Integrate rear & front wheel spin rates
-    const float PrevRearSpin = InOutState.RearWheel.SpinRate;
-    float RearBrakeSigned = 0.0f;
-    if (std::fabs(PrevRearSpin) > 0.05f) {
-        RearBrakeSigned = -std::copysign(Out.RearBrakeTorqueNm, PrevRearSpin);
+    // Semi-implicit wet clutch coupling between engine inertia and rear wheel inertia
+    // Prevents stiff explicit-Euler oscillation when wheel is unloaded (airborne / low grip).
+    const float EngInertia = std::max(0.01f, Bike.EngineInertiaKgM2);
+    const float WheelInertia = std::max(0.05f, Bike.RearSusp.WheelInertiaKgM2);
+    const float OmegaEng = InOutState.EngineRPM * (kTwoPi / 60.0f);
+    const float EngTorque = SampleEngineTorqueNm(Bike, InOutState.EngineRPM, EffThrottle);
+
+    const float OmegaEngFree = OmegaEng + (EngTorque / EngInertia) * Dt;
+    const float OmegaWheelFree = PrevRearSpin + ((-RearTyreReactionTorqueNm + RearBrakeSigned) / WheelInertia) * Dt;
+    const float SlipOmegaFree = OmegaEngFree - OmegaWheelFree * TotalRatio;
+
+    const float InvEffInertia = (1.0f / EngInertia) + (TotalRatio * TotalRatio) / WheelInertia;
+    const float ImplicitDenom = 1.0f + Bike.ClutchStiffness * Dt * InvEffInertia;
+    const float MaxClutch = Bike.ClutchMaxTorqueNm * ClutchEngage;
+    float ClutchTorqueEng = Clamp((Bike.ClutchStiffness * SlipOmegaFree) / ImplicitDenom, -MaxClutch, MaxClutch);
+
+    // Idle anti-stall guard: with closed throttle at idle, never inject phantom idle-clamp energy into the wheel
+    // (still permits negative engine-braking torque when the wheel overruns the engine).
+    if (EffThrottle < 0.02f && InOutState.EngineRPM <= Bike.IdleRPM * 1.15f && ClutchTorqueEng > 0.0f) {
+        ClutchTorqueEng = 0.0f;
     }
-    const float NetRearTorque = Out.RearDriveTorqueNm - RearTyreReactionTorqueNm + RearBrakeSigned;
-    float NewRearSpin = PrevRearSpin + (NetRearTorque / Bike.RearSusp.WheelInertiaKgM2) * Dt;
+
+    const float NextOmegaEng = Clamp(OmegaEngFree - (ClutchTorqueEng / EngInertia) * Dt,
+                                     Bike.IdleRPM * (kTwoPi / 60.0f),
+                                     Bike.RedlineRPM * 1.04f * (kTwoPi / 60.0f));
+    InOutState.EngineRPM = NextOmegaEng * (60.0f / kTwoPi);
+    InOutState.ClutchSlip = OmegaEng - PrevRearSpin * TotalRatio;
+
+    Out.RearDriveTorqueNm = ClutchTorqueEng * TotalRatio;
+
+    float NewRearSpin = OmegaWheelFree + (Out.RearDriveTorqueNm / WheelInertia) * Dt;
     if (RearBrakeInput > 0.1f && PrevRearSpin * NewRearSpin < 0.0f) {
         NewRearSpin = 0.0f;
     }
