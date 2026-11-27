@@ -15,6 +15,7 @@ Build/
 *.suo
 Plugins/**/Binaries/
 Plugins/**/Intermediate/
+Plugins/**/build/
 # OS
 .DS_Store
 Thumbs.db
