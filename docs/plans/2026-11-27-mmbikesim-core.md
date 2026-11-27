@@ -55,7 +55,7 @@ Plugins/MMBikeSim/
 - Create: `Plugins/MMBikeSim/Source/MMBikeSimTests/main.cpp`
 - Test: `Plugins/MMBikeSim/Source/MMBikeSimTests/TestMathAndState.cpp`
 
-- [ ] **Step 1: Create `CMakeLists.txt`, `TestHarness.h`, `main.cpp`, and failing `TestMathAndState.cpp`**
+- [x] **Step 1: Create `CMakeLists.txt`, `TestHarness.h`, `main.cpp`, and failing `TestMathAndState.cpp`**
 
 Create `Plugins/MMBikeSim/CMakeLists.txt`:
 ```cmake
@@ -254,7 +254,7 @@ MM_TEST("SimPresets_AllClassesSurfacesAndTricks") {
 }
 ```
 
-- [ ] **Step 2: Run CMake configure/build to verify it fails before core headers exist**
+- [x] **Step 2: Run CMake configure/build to verify it fails before core headers exist**
 
 Run:
 ```bash
@@ -262,7 +262,7 @@ cmake -S Plugins/MMBikeSim -B Plugins/MMBikeSim/build -G Ninja && cmake --build 
 ```
 Expected: FAIL because `SimPresets.cpp`, `SimMath.h`, `SimTypes.h`, and `SimConfig.h` do not exist yet.
 
-- [ ] **Step 3: Implement `SimMath.h`, `SimTypes.h`, `SimConfig.h`, and `SimPresets.cpp`**
+- [x] **Step 3: Implement `SimMath.h`, `SimTypes.h`, `SimConfig.h`, and `SimPresets.cpp`**
 
 Create `Plugins/MMBikeSim/Source/MMBikeSimCore/Public/SimMath.h`:
 ```cpp
@@ -976,7 +976,7 @@ FSimConfig MakeDefaultSimConfig(EBikeClass BikeClass, EControlPreset ControlPres
 } // namespace mm::sim
 ```
 
-- [ ] **Step 4: Build and run tests to verify Task 1 passes**
+- [x] **Step 4: Build and run tests to verify Task 1 passes**
 
 Run:
 ```bash
@@ -984,7 +984,7 @@ cmake -S Plugins/MMBikeSim -B Plugins/MMBikeSim/build -G Ninja && cmake --build 
 ```
 Expected: `3 executed, 0 failed tests (0 assertion failures)` and CTest reports `100% tests passed`.
 
-- [ ] **Step 5: Commit Task 1**
+- [x] **Step 5: Commit Task 1**
 
 ```bash
 git add Plugins/MMBikeSim/CMakeLists.txt Plugins/MMBikeSim/Source/MMBikeSimCore Plugins/MMBikeSim/Source/MMBikeSimTests
@@ -1003,7 +1003,7 @@ git commit -m "feat(sim): scaffold MMBikeSimCore CMake, math, POD state, and pre
 - Create: `Plugins/MMBikeSim/Source/MMBikeSimTests/TestSuspension.cpp`
 - Modify: `Plugins/MMBikeSim/CMakeLists.txt`
 
-- [ ] **Step 1: Add `TerrainQuery.h`, `TestTerrains.h`, wire `TestSuspension.cpp` in `CMakeLists.txt`, and write failing suspension tests**
+- [x] **Step 1: Add `TerrainQuery.h`, `TestTerrains.h`, wire `TestSuspension.cpp` in `CMakeLists.txt`, and write failing suspension tests**
 
 Create `Plugins/MMBikeSim/Source/MMBikeSimCore/Public/TerrainQuery.h`:
 ```cpp
@@ -1296,7 +1296,7 @@ target_include_directories(mmbikesim_tests PRIVATE
 )
 ```
 
-- [ ] **Step 2: Run build to verify `TestSuspension.cpp` fails**
+- [x] **Step 2: Run build to verify `TestSuspension.cpp` fails**
 
 Run:
 ```bash
@@ -1304,7 +1304,7 @@ cmake --build Plugins/MMBikeSim/build
 ```
 Expected: FAIL with missing `Suspension.h` / `Suspension.cpp`.
 
-- [ ] **Step 3: Implement `Suspension.h` and `Suspension.cpp`**
+- [x] **Step 3: Implement `Suspension.h` and `Suspension.cpp`**
 
 Create `Plugins/MMBikeSim/Source/MMBikeSimCore/Private/Suspension.h`:
 ```cpp
@@ -1470,7 +1470,7 @@ FSuspensionQueryResult SolveSuspensionEnd(
 } // namespace mm::sim
 ```
 
-- [ ] **Step 4: Build and run tests to verify Task 2 passes**
+- [x] **Step 4: Build and run tests to verify Task 2 passes**
 
 Run:
 ```bash
@@ -1478,7 +1478,7 @@ cmake --build Plugins/MMBikeSim/build && ctest --test-dir Plugins/MMBikeSim/buil
 ```
 Expected: `6 executed, 0 failed tests (0 assertion failures)`.
 
-- [ ] **Step 5: Commit Task 2**
+- [x] **Step 5: Commit Task 2**
 
 ```bash
 git add Plugins/MMBikeSim/CMakeLists.txt Plugins/MMBikeSim/Source/MMBikeSimCore Plugins/MMBikeSim/Source/MMBikeSimTests
@@ -1497,7 +1497,7 @@ git commit -m "feat(sim): add ITerrainQuery, analytic terrains, and progressive 
 - Create: `Plugins/MMBikeSim/Source/MMBikeSimTests/TestTyreAndDrivetrain.cpp`
 - Modify: `Plugins/MMBikeSim/CMakeLists.txt`
 
-- [ ] **Step 1: Add `TyreModel.cpp` / `Drivetrain.cpp` / `TestTyreAndDrivetrain.cpp` to `CMakeLists.txt` and write failing tests**
+- [x] **Step 1: Add `TyreModel.cpp` / `Drivetrain.cpp` / `TestTyreAndDrivetrain.cpp` to `CMakeLists.txt` and write failing tests**
 
 Update `Plugins/MMBikeSim/CMakeLists.txt` library and test target sources:
 ```cmake
@@ -1594,7 +1594,7 @@ MM_TEST("Drivetrain_TwoStrokePowerbandVsFourStrokeAndClutchPop") {
 }
 ```
 
-- [ ] **Step 2: Run build to verify Task 3 fails before implementation**
+- [x] **Step 2: Run build to verify Task 3 fails before implementation**
 
 Run:
 ```bash
@@ -1602,7 +1602,7 @@ cmake --build Plugins/MMBikeSim/build
 ```
 Expected: FAIL with missing `TyreModel.h` and `Drivetrain.h`.
 
-- [ ] **Step 3: Implement `TyreModel.h/.cpp` and `Drivetrain.h/.cpp`**
+- [x] **Step 3: Implement `TyreModel.h/.cpp` and `Drivetrain.h/.cpp`**
 
 Create `Plugins/MMBikeSim/Source/MMBikeSimCore/Private/TyreModel.h`:
 ```cpp
@@ -1879,7 +1879,7 @@ FDrivetrainResult StepDrivetrain(
 } // namespace mm::sim
 ```
 
-- [ ] **Step 4: Build and run tests to verify Task 3 passes**
+- [x] **Step 4: Build and run tests to verify Task 3 passes**
 
 Run:
 ```bash
@@ -1887,7 +1887,7 @@ cmake --build Plugins/MMBikeSim/build && ctest --test-dir Plugins/MMBikeSim/buil
 ```
 Expected: `9 executed, 0 failed tests (0 assertion failures)`.
 
-- [ ] **Step 5: Commit Task 3**
+- [x] **Step 5: Commit Task 3**
 
 ```bash
 git add Plugins/MMBikeSim/CMakeLists.txt Plugins/MMBikeSim/Source/MMBikeSimCore Plugins/MMBikeSim/Source/MMBikeSimTests
@@ -1904,7 +1904,7 @@ git commit -m "feat(sim): add Pacejka tyre model with camber thrust and 2T/4T dr
 - Create: `Plugins/MMBikeSim/Source/MMBikeSimTests/TestRiderAndPreload.cpp`
 - Modify: `Plugins/MMBikeSim/CMakeLists.txt`
 
-- [ ] **Step 1: Add `RiderBody.cpp` and `TestRiderAndPreload.cpp` to `CMakeLists.txt` and write failing tests**
+- [x] **Step 1: Add `RiderBody.cpp` and `TestRiderAndPreload.cpp` to `CMakeLists.txt` and write failing tests**
 
 Append `Source/MMBikeSimCore/Private/RiderBody.cpp` to `MMBikeSimCore` and `Source/MMBikeSimTests/TestRiderAndPreload.cpp` to `mmbikesim_tests` in `Plugins/MMBikeSim/CMakeLists.txt`.
 
@@ -1967,7 +1967,7 @@ MM_TEST("RiderBody_PreloadChargesOnCrouchAndReleasesPopImpulse") {
 }
 ```
 
-- [ ] **Step 2: Run build to verify Task 4 fails before implementation**
+- [x] **Step 2: Run build to verify Task 4 fails before implementation**
 
 Run:
 ```bash
@@ -1975,7 +1975,7 @@ cmake --build Plugins/MMBikeSim/build
 ```
 Expected: FAIL with missing `RiderBody.h`.
 
-- [ ] **Step 3: Implement `RiderBody.h` and `RiderBody.cpp`**
+- [x] **Step 3: Implement `RiderBody.h` and `RiderBody.cpp`**
 
 Create `Plugins/MMBikeSim/Source/MMBikeSimCore/Private/RiderBody.h`:
 ```cpp
@@ -2135,7 +2135,7 @@ FRiderStepResult StepRiderBody(
 } // namespace mm::sim
 ```
 
-- [ ] **Step 4: Build and run tests to verify Task 4 passes**
+- [x] **Step 4: Build and run tests to verify Task 4 passes**
 
 Run:
 ```bash
@@ -2143,7 +2143,7 @@ cmake --build Plugins/MMBikeSim/build && ctest --test-dir Plugins/MMBikeSim/buil
 ```
 Expected: `11 executed, 0 failed tests (0 assertion failures)`.
 
-- [ ] **Step 5: Commit Task 4**
+- [x] **Step 5: Commit Task 4**
 
 ```bash
 git add Plugins/MMBikeSim/CMakeLists.txt Plugins/MMBikeSim/Source/MMBikeSimCore Plugins/MMBikeSim/Source/MMBikeSimTests
@@ -2160,7 +2160,7 @@ git commit -m "feat(sim): add coupled rider body, pre-load pop, and trick inerti
 - Create: `Plugins/MMBikeSim/Source/MMBikeSimTests/TestFullSimAndGates.cpp`
 - Modify: `Plugins/MMBikeSim/CMakeLists.txt`
 
-- [ ] **Step 1: Wire `BikeSimulator.cpp` and `TestFullSimAndGates.cpp` into `CMakeLists.txt`, and write failing tests for core full-sim behaviors**
+- [x] **Step 1: Wire `BikeSimulator.cpp` and `TestFullSimAndGates.cpp` into `CMakeLists.txt`, and write failing tests for core full-sim behaviors**
 
 Create `Plugins/MMBikeSim/Source/MMBikeSimTests/TestFullSimAndGates.cpp` with initial integration tests (we expand to all 8 gates in Task 6):
 ```cpp
@@ -2213,7 +2213,7 @@ MM_TEST("BikeSim_AirGyroThrottleLiftsNoseAndBrakeDropsNose") {
 }
 ```
 
-- [ ] **Step 2: Run build to verify Task 5 fails before `BikeSimulator.h/.cpp` exist**
+- [x] **Step 2: Run build to verify Task 5 fails before `BikeSimulator.h/.cpp` exist**
 
 Run:
 ```bash
@@ -2221,7 +2221,7 @@ cmake --build Plugins/MMBikeSim/build
 ```
 Expected: FAIL with missing `BikeSimulator.h`.
 
-- [ ] **Step 3: Implement `BikeSimulator.h` and `BikeSimulator.cpp`**
+- [x] **Step 3: Implement `BikeSimulator.h` and `BikeSimulator.cpp`**
 
 Create `Plugins/MMBikeSim/Source/MMBikeSimCore/Public/BikeSimulator.h`:
 ```cpp
@@ -2589,7 +2589,7 @@ FSimStepEvents BikeSimulator::Step(
 } // namespace mm::sim
 ```
 
-- [ ] **Step 4: Build and run tests to verify Task 5 passes**
+- [x] **Step 4: Build and run tests to verify Task 5 passes**
 
 Run:
 ```bash
@@ -2597,7 +2597,7 @@ cmake --build Plugins/MMBikeSim/build && ctest --test-dir Plugins/MMBikeSim/buil
 ```
 Expected: `13 executed, 0 failed tests (0 assertion failures)`.
 
-- [ ] **Step 5: Commit Task 5**
+- [x] **Step 5: Commit Task 5**
 
 ```bash
 git add Plugins/MMBikeSim/CMakeLists.txt Plugins/MMBikeSim/Source/MMBikeSimCore Plugins/MMBikeSim/Source/MMBikeSimTests
@@ -2611,7 +2611,7 @@ git commit -m "feat(sim): implement full 240Hz BikeSimulator step and rollback b
 **Files:**
 - Modify: `Plugins/MMBikeSim/Source/MMBikeSimTests/TestFullSimAndGates.cpp`
 
-- [ ] **Step 1: Add all 8 Phase 0 verification gates from `docs/PHYSICS_SPEC.md §9.1` to `TestFullSimAndGates.cpp`**
+- [x] **Step 1: Add all 8 Phase 0 verification gates from `docs/PHYSICS_SPEC.md §9.1` to `TestFullSimAndGates.cpp`**
 
 Append these 8 tests to `Plugins/MMBikeSim/Source/MMBikeSimTests/TestFullSimAndGates.cpp`:
 ```cpp
@@ -2871,7 +2871,7 @@ MM_TEST("Gate8_MicrobenchmarkP99Under150Microseconds") {
 }
 ```
 
-- [ ] **Step 2: Build in Release mode and run all 8 gates + unit tests**
+- [x] **Step 2: Build in Release mode and run all 8 gates + unit tests**
 
 Run:
 ```bash
@@ -2879,11 +2879,11 @@ cmake -S Plugins/MMBikeSim -B Plugins/MMBikeSim/build -G Ninja -DCMAKE_BUILD_TYP
 ```
 Expected: All 21 tests pass (`0 failed tests`), including Gate 5 (*Savu Baavi* ≥ 3 revolutions) and Gate 8 (`p99 <= 150.0 us / bike / step`).
 
-- [ ] **Step 3: Tune any physics constants cleanly if a gate exposes a real physical edge case, then re-verify**
+- [x] **Step 3: Tune any physics constants cleanly if a gate exposes a real physical edge case, then re-verify**
 
 If any physical gate reveals an edge case (e.g. *Savu Baavi* initial wall orientation quaternion or ramp pop window timing), adjust the tuning parameter or math cleanly in the owning module, re-run the full CTest suite until all 21 tests pass with zero warnings.
 
-- [ ] **Step 4: Commit Task 6**
+- [x] **Step 4: Commit Task 6**
 
 ```bash
 git add Plugins/MMBikeSim/Source/MMBikeSimTests/TestFullSimAndGates.cpp Plugins/MMBikeSim/Source/MMBikeSimCore

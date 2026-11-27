@@ -73,12 +73,14 @@ FRiderStepResult StepRiderBody(
         PreloadZ = -0.22f * InOutState.PreloadCharge;
     } else if (bPopRequest && bAnyWheelGrounded) {
         const float TotalMass = Bike.DryMassKg + Bike.RiderMassKg;
-        // ~20% launch apex gain via upward vertical delta-v (~1.4 to 1.9 m/s impulse)
-        const float PopDeltaV = (1.65f * InOutState.PreloadCharge) * Bike.PreloadPopBonusScale;
+        // ~15-25% launch apex gain via upward vertical delta-v, boosted by Freestyle shock valving
+        const float ValvingMult = 1.0f + Bike.RearSusp.FreestyleReboundPopBonus;
+        const float PopDeltaV = (2.05f * InOutState.PreloadCharge) * Bike.PreloadPopBonusScale * ValvingMult;
         Out.PreloadPopImpulseNs = TotalMass * PopDeltaV;
         Out.bPreloadPopTriggered = true;
         InOutState.PreloadCharge = 0.0f;
         PreloadZ = 0.16f;
+        InOutState.RiderOffset.Z = std::max(InOutState.RiderOffset.Z, 0.0f);
     } else {
         InOutState.PreloadCharge = std::max(0.0f, InOutState.PreloadCharge - Dt * 2.5f);
     }

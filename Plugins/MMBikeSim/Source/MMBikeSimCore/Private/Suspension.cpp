@@ -62,7 +62,8 @@ FSuspensionQueryResult SolveSuspensionEnd(
     const Vec3 WorldFwd = ChassisOrient.Forward();
     const Vec3 WorldLeft = ChassisOrient.Left();
 
-    const Vec3 MountWorld = ChassisPos + ChassisOrient.Rotate(Cfg.MountLocal);
+    const Vec3 MountOffsetWorld = ChassisOrient.Rotate(Cfg.MountLocal);
+    const Vec3 MountWorld = ChassisPos + MountOffsetWorld;
     const float FullRayLen = Cfg.MaxTravelM + Cfg.WheelRadiusM;
 
     // 5-ray arc probe across wheel contact patch (center, fore, aft, left-shoulder, right-shoulder)
@@ -99,7 +100,15 @@ FSuspensionQueryResult SolveSuspensionEnd(
 
     const float EffectiveDist = std::max(0.0f, BestDist - BestHit.RutDepth);
     const float NewComp = Clamp(FullRayLen - EffectiveDist, 0.0f, Cfg.MaxTravelM);
-    const float CompVel = (NewComp - PrevComp) / Dt;
+    float CompVel = 0.0f;
+    if (InOutWheel.bGrounded != 0) {
+        CompVel = (NewComp - PrevComp) / Dt;
+    } else {
+        // First tick of contact / spawn: use kinematic mount velocity into contact normal
+        // to avoid a non-physical (NewComp / Dt) damping spike or rake horizontal-speed artifact.
+        const Vec3 MountVel = ChassisLinVel + Cross(ChassisAngVel, MountOffsetWorld);
+        CompVel = Dot(MountVel - BestHit.SurfaceVelocity, -BestHit.Normal);
+    }
     const float RawForce = ComputeSuspensionForce(Cfg, NewComp, CompVel);
 
     // Project along contact normal so force responds cleanly on ramps, berms, and vertical walls
@@ -117,8 +126,6 @@ FSuspensionQueryResult SolveSuspensionEnd(
     InOutWheel.CompressionVel = CompVel;
     InOutWheel.LastSurfaceId = static_cast<uint8_t>(BestHit.Surface);
     InOutWheel.bGrounded = 1;
-    (void)ChassisLinVel;
-    (void)ChassisAngVel;
     return Out;
 }
 

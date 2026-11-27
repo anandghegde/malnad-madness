@@ -92,7 +92,7 @@ FDrivetrainResult StepDrivetrain(
 
     // Semi-implicit wet clutch coupling between engine inertia and rear wheel inertia
     // Prevents stiff explicit-Euler oscillation when wheel is unloaded (airborne / low grip).
-    const float EngInertia = std::max(0.01f, Bike.EngineInertiaKgM2);
+    const float EngInertia = std::max(0.005f, Bike.EngineInertiaKgM2);
     const float WheelInertia = std::max(0.05f, Bike.RearSusp.WheelInertiaKgM2);
     const float OmegaEng = InOutState.EngineRPM * (kTwoPi / 60.0f);
     const float EngTorque = SampleEngineTorqueNm(Bike, InOutState.EngineRPM, EffThrottle);
@@ -104,7 +104,14 @@ FDrivetrainResult StepDrivetrain(
     const float InvEffInertia = (1.0f / EngInertia) + (TotalRatio * TotalRatio) / WheelInertia;
     const float ImplicitDenom = 1.0f + Bike.ClutchStiffness * Dt * InvEffInertia;
     const float MaxClutch = Bike.ClutchMaxTorqueNm * ClutchEngage;
-    float ClutchTorqueEng = Clamp((Bike.ClutchStiffness * SlipOmegaFree) / ImplicitDenom, -MaxClutch, MaxClutch);
+    // Slipper / back-torque limit prevents rear wheel lockup on hard downshifts or moving landings;
+    // with auto-clutch on-throttle, don't engine-brake the rear wheel while the engine spools up to match wheel speed.
+    float BackTorqueScale = 1.0f;
+    if (Cfg.Assists.bAutoClutch && EffThrottle > 0.05f) {
+        BackTorqueScale = std::max(0.0f, 1.0f - EffThrottle);
+    }
+    const float MaxBackTorque = std::max(8.0f, Bike.TorqueCurveNm[7] * 0.45f * Bike.EngineBrakingScale) * ClutchEngage * BackTorqueScale;
+    float ClutchTorqueEng = Clamp((Bike.ClutchStiffness * SlipOmegaFree) / ImplicitDenom, -MaxBackTorque, MaxClutch);
 
     // Idle anti-stall guard: with closed throttle at idle, never inject phantom idle-clamp energy into the wheel
     // (still permits negative engine-braking torque when the wheel overruns the engine).

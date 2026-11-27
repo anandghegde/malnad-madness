@@ -70,7 +70,7 @@ FBikePhysicsConfig MakeBikePreset(EBikeClass Class) {
             B.RearSusp.MaxTravelM = 0.19f;
             B.RedlineRPM = 9500.0f;
             B.EngineBrakingScale = 0.25f;
-            B.EngineInertiaKgM2 = 0.038f;
+            B.EngineInertiaKgM2 = 0.016f;
             B.TorqueCurveNm = MakeTorqueCurve(22.0f, true);
             B.TrickRecoveryScale = 0.90f;
             break;
@@ -84,7 +84,7 @@ FBikePhysicsConfig MakeBikePreset(EBikeClass Class) {
             B.RearSusp.MaxTravelM = 0.31f;
             B.RedlineRPM = 12800.0f;
             B.EngineBrakingScale = 0.20f;
-            B.EngineInertiaKgM2 = 0.032f;
+            B.EngineInertiaKgM2 = 0.011f;
             B.TorqueCurveNm = MakeTorqueCurve(26.0f, true);
             B.NumGears = 6;
             B.TrickRecoveryScale = 1.12f;
@@ -97,7 +97,7 @@ FBikePhysicsConfig MakeBikePreset(EBikeClass Class) {
             B.RearSusp.MaxTravelM = 0.31f;
             B.RedlineRPM = 10500.0f;
             B.EngineBrakingScale = 0.25f;
-            B.EngineInertiaKgM2 = 0.038f;
+            B.EngineInertiaKgM2 = 0.013f;
             B.TorqueCurveNm = MakeTorqueCurve(44.0f, true);
             B.TrickRecoveryScale = 1.05f;
             break;
@@ -109,7 +109,7 @@ FBikePhysicsConfig MakeBikePreset(EBikeClass Class) {
             B.RearSusp.MaxTravelM = 0.31f;
             B.RedlineRPM = 13800.0f;
             B.EngineBrakingScale = 0.85f;
-            B.EngineInertiaKgM2 = 0.048f;
+            B.EngineInertiaKgM2 = 0.018f;
             B.TorqueCurveNm = MakeTorqueCurve(30.0f, false);
             B.TrickRecoveryScale = 1.00f;
             break;
@@ -123,7 +123,7 @@ FBikePhysicsConfig MakeBikePreset(EBikeClass Class) {
             B.RearSusp.MaxTravelM = 0.31f;
             B.RedlineRPM = 11500.0f;
             B.EngineBrakingScale = 1.00f;
-            B.EngineInertiaKgM2 = 0.056f;
+            B.EngineInertiaKgM2 = 0.022f;
             B.TorqueCurveNm = MakeTorqueCurve(51.0f, false);
             B.TrickRecoveryScale = 0.94f;
             break;
@@ -139,7 +139,7 @@ FBikePhysicsConfig MakeBikePreset(EBikeClass Class) {
             B.RearSusp.FreestyleReboundPopBonus = 0.12f;
             B.RedlineRPM = 10800.0f;
             B.EngineBrakingScale = 0.30f;
-            B.EngineInertiaKgM2 = 0.036f;
+            B.EngineInertiaKgM2 = 0.013f;
             B.TorqueCurveNm = MakeTorqueCurve(45.0f, true);
             B.TrickRecoveryScale = 1.25f;
             B.PreloadPopBonusScale = 1.15f;

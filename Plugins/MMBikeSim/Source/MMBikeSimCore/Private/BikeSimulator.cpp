@@ -89,7 +89,8 @@ FSimStepEvents BikeSimulator::Step(
     const float Speed = Length(State.LinearVel);
     const float SpeedSteerScale = Clamp(1.0f - Speed / 32.0f, 0.22f, 1.0f);
     const float DesiredSteer = -Input.SteerLean * (24.0f * kDegToRad) * SpeedSteerScale;
-    const float CounterSteer = -State.RearWheel.SlipLatFiltered * 0.45f;
+    const bool bIsWallRidingNow = ((State.Flags & StateFlag::WallRiding) != 0);
+    const float CounterSteer = bIsWallRidingNow ? 0.0f : (-State.RearWheel.SlipLatFiltered * 0.45f);
     State.FrontWheel.SteerAngle = Clamp(DesiredSteer + CounterSteer, -35.0f * kDegToRad, 35.0f * kDegToRad);
 
     const Quat FrontSteerQ = Quat::FromAxisAngle(BikeUp, State.FrontWheel.SteerAngle);
@@ -147,9 +148,10 @@ FSimStepEvents BikeSimulator::Step(
         TorqueWorld += Cross(RRear, F);
     }
 
-    // Pre-load launch impulse (applied cleanly along surface normal)
+    // Pre-load launch impulse (upward-biased off ramp lip so popping lifts without braking forward speed)
     if (Rider.bPreloadPopTriggered && bAnyGrounded) {
-        State.LinearVel += SurfaceNormal * (Rider.PreloadPopImpulseNs / TotalMass);
+        const Vec3 PopDir = Normalize(SurfaceNormal + Vec3{0.0f, 0.0f, 1.5f}, SurfaceNormal);
+        State.LinearVel += PopDir * (Rider.PreloadPopImpulseNs / TotalMass);
         Events.bPreloadPopped = true;
     }
 
@@ -162,14 +164,27 @@ FSimStepEvents BikeSimulator::Step(
         Vec3 SurfLeft = Normalize(Cross(SurfaceNormal, FwdProj), BikeLeft);
         const float CurrentRoll = std::atan2(-Dot(BikeUp, SurfLeft), Dot(BikeUp, SurfaceNormal));
 
-        // On vertical walls, hold upright against wall normal; otherwise lean with stick
-        const float WallModeScale = ((State.Flags & StateFlag::WallRiding) != 0) ? 0.25f : 1.0f;
+        // On banked berms & vertical walls (Savu Baavi), lean naturally up-slope so net gravity + normal
+        // force passes cleanly through the contact patch without overturning the bike down-wall.
+        const bool bWallRiding = ((State.Flags & StateFlag::WallRiding) != 0);
+        const float WallModeScale = bWallRiding ? 0.25f : 1.0f;
         const float SpeedLeanFactor = Clamp(Speed / 7.0f, 0.15f, 1.0f);
-        const float TargetRoll = Input.SteerLean * Bike.MaxLeanRad * SpeedLeanFactor * WallModeScale;
+        const float RiderTargetRoll = Input.SteerLean * Bike.MaxLeanRad * SpeedLeanFactor * WallModeScale;
 
-        const float KpRoll = Lerp(950.0f, 1750.0f, Cfg.Assists.StabilityAssist);
-        const float KdRoll = Lerp(160.0f, 340.0f, Cfg.Assists.StabilityAssist);
-        ControlTorqueLocal.X = KpRoll * (TargetRoll - CurrentRoll) - KdRoll * OmegaLocal.X;
+        const float GravityLatAcc = Dot({0.0f, 0.0f, -kGravity}, SurfLeft);
+        const float TotalNormNow = FrontS.NormalForceN + RearS.NormalForceN;
+        const float BankEqRoll = Clamp(
+            std::atan2(TotalMass * GravityLatAcc, std::max(TotalNormNow, TotalMass * kGravity * 0.85f)),
+            -38.0f * kDegToRad, 38.0f * kDegToRad);
+        const float TargetRoll = Clamp(RiderTargetRoll + BankEqRoll, -Bike.MaxLeanRad, Bike.MaxLeanRad);
+
+        const float KpRoll = bWallRiding ? 2400.0f : Lerp(950.0f, 1750.0f, Cfg.Assists.StabilityAssist);
+        const float KdRoll = bWallRiding ? 420.0f : Lerp(160.0f, 340.0f, Cfg.Assists.StabilityAssist);
+        // Residual gravity overturning feed-forward (vanishes exactly at CurrentRoll == BankEqRoll)
+        const float ResidualGravityRollFF =
+            (TotalMass * GravityLatAcc * std::cos(CurrentRoll) - TotalNormNow * std::sin(CurrentRoll)) * 0.58f;
+        const float WallFF = bWallRiding ? Clamp(ResidualGravityRollFF, -1200.0f, 1200.0f) : 0.0f;
+        ControlTorqueLocal.X = KpRoll * (TargetRoll - CurrentRoll) - KdRoll * OmegaLocal.X + WallFF;
 
         // Scrub detection when leaned hard at speed
         if (std::fabs(CurrentRoll) > 32.0f * kDegToRad && Speed > 12.0f) {
@@ -179,9 +194,18 @@ FSimStepEvents BikeSimulator::Step(
             State.Flags &= ~StateFlag::Scrubbing;
         }
 
-        // Yaw turning torque proportional to lean & speed (for responsive berm carving)
-        const float DesiredYawRate = -TargetRoll * Clamp(Speed / 9.0f, 0.2f, 1.6f) * 1.1f;
-        ControlTorqueLocal.Z = 220.0f * (DesiredYawRate - OmegaLocal.Z);
+        // Yaw turning torque around SurfaceNormal (so wall/berm lean never fights curved-surface curvature spin!)
+        float DesiredSurfaceYawRate = -RiderTargetRoll * Clamp(Speed / 9.0f, 0.2f, 1.6f) * 1.1f;
+        if (bWallRiding && std::fabs(Input.SteerLean) < 0.05f) {
+            const Vec3 WallUp = Normalize(Vec3{0.0f, 0.0f, 1.0f} - SurfaceNormal * SurfaceNormal.Z, {0.0f, 0.0f, 1.0f});
+            const float SignUp = Dot(WallUp, SurfLeft);
+            const float TargetFwdUp = Clamp(-State.LinearVel.Z * 0.08f, -0.12f, 0.16f);
+            const float HeadingErr = TargetFwdUp - Dot(BikeFwd, WallUp);
+            DesiredSurfaceYawRate += SignUp * Clamp(HeadingErr * 3.5f, -1.5f, 1.5f);
+        }
+        const float SurfaceYawRate = Dot(State.AngularVel, SurfaceNormal);
+        const float YawGain = bWallRiding ? 450.0f : 220.0f;
+        TorqueWorld += SurfaceNormal * (YawGain * (DesiredSurfaceYawRate - SurfaceYawRate));
 
         // Single-wheel balance band for wheelies/manuals/stoppies
         if (!bBothGrounded) {
@@ -204,8 +228,11 @@ FSimStepEvents BikeSimulator::Step(
         ControlTorqueLocal.Z = (-Input.SteerLean * 0.6f + Input.RiderY * 0.7f) * Bike.AirYawTorqueNm - 16.0f * OmegaLocal.Z;
 
         // Wheel gyroscopic pitch reaction (PHY-08): +dOmega_wheel -> -pitch (nose UP)
+        // Full authority under active throttle (panic rev) or rear-brake tap; gentle when coasting freewheel.
+        const bool bActiveAirWheelInput = (Input.Throttle > 0.05f) || (Input.RearBrake > 0.05f);
+        const float GyroGain = bActiveAirWheelInput ? 1.6f : 0.20f;
         const float GyroTorqueY = -(Bike.RearSusp.WheelInertiaKgM2 * Drive.DeltaRearWheelSpinRadS) / Dt;
-        ControlTorqueLocal.Y += Clamp(GyroTorqueY * 1.6f, -6000.0f, 6000.0f);
+        ControlTorqueLocal.Y += Clamp(GyroTorqueY * GyroGain, -6000.0f, 6000.0f);
 
         // Landing assist gentle leveling when player releases tricks/pitch near touchdown
         if (Cfg.Assists.LandingAssist > 0.0f && State.ActiveTrickId == 0 && State.LinearVel.Z < -1.5f) {
