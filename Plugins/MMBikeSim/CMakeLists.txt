@@ -7,6 +7,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(MMBikeSimCore STATIC
     Source/MMBikeSimCore/Private/SimPresets.cpp
+    Source/MMBikeSimCore/Private/Suspension.cpp
 )
 
 target_include_directories(MMBikeSimCore
@@ -27,10 +28,14 @@ enable_testing()
 add_executable(mmbikesim_tests
     Source/MMBikeSimTests/main.cpp
     Source/MMBikeSimTests/TestMathAndState.cpp
+    Source/MMBikeSimTests/TestSuspension.cpp
 )
 
 target_link_libraries(mmbikesim_tests PRIVATE MMBikeSimCore)
-target_include_directories(mmbikesim_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Source/MMBikeSimTests)
+target_include_directories(mmbikesim_tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/Source/MMBikeSimTests
+    ${CMAKE_CURRENT_SOURCE_DIR}/Source/MMBikeSimCore/Private
+)
 
 if(MSVC)
     target_compile_options(mmbikesim_tests PRIVATE /W4 /fp:precise)
