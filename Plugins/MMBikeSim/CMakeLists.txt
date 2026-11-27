@@ -10,6 +10,7 @@ add_library(MMBikeSimCore STATIC
     Source/MMBikeSimCore/Private/Suspension.cpp
     Source/MMBikeSimCore/Private/TyreModel.cpp
     Source/MMBikeSimCore/Private/Drivetrain.cpp
+    Source/MMBikeSimCore/Private/RiderBody.cpp
 )
 
 target_include_directories(MMBikeSimCore
@@ -32,6 +33,7 @@ add_executable(mmbikesim_tests
     Source/MMBikeSimTests/TestMathAndState.cpp
     Source/MMBikeSimTests/TestSuspension.cpp
     Source/MMBikeSimTests/TestTyreAndDrivetrain.cpp
+    Source/MMBikeSimTests/TestRiderAndPreload.cpp
 )
 
 target_link_libraries(mmbikesim_tests PRIVATE MMBikeSimCore)
