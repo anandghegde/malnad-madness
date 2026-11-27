@@ -8,6 +8,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(MMBikeSimCore STATIC
     Source/MMBikeSimCore/Private/SimPresets.cpp
     Source/MMBikeSimCore/Private/Suspension.cpp
+    Source/MMBikeSimCore/Private/TyreModel.cpp
+    Source/MMBikeSimCore/Private/Drivetrain.cpp
 )
 
 target_include_directories(MMBikeSimCore
@@ -29,6 +31,7 @@ add_executable(mmbikesim_tests
     Source/MMBikeSimTests/main.cpp
     Source/MMBikeSimTests/TestMathAndState.cpp
     Source/MMBikeSimTests/TestSuspension.cpp
+    Source/MMBikeSimTests/TestTyreAndDrivetrain.cpp
 )
 
 target_link_libraries(mmbikesim_tests PRIVATE MMBikeSimCore)
