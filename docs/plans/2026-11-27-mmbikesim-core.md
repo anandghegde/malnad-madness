@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build the standalone, engine-agnostic C++20 `MMBikeSimCore` 240 Hz dirt-bike & rider physics library and its headless CTest verification/benchmark suite satisfying every Phase 0 exit criterion in [docs/PHYSICS_SPEC.md](../../PHYSICS_SPEC.md).
+**Goal:** Build the standalone, engine-agnostic C++20 `MMBikeSimCore` 240 Hz dirt-bike & rider physics library and its headless CTest verification/benchmark suite satisfying every Phase 0 exit criterion in [docs/PHYSICS_SPEC.md](../PHYSICS_SPEC.md).
 
 **Architecture:** `MMBikeSimCore` lives under `Plugins/MMBikeSim/Source/MMBikeSimCore` with zero Unreal Engine dependencies, using right-handed SI units (m, kg, s, rad, Z-up, `+X` forward, `+Y` left), fixed 240 Hz stepping, a trivially copyable POD `FSimState` (`≤ 320` bytes) for rollback/rewind, and an abstract `ITerrainQuery` interface backed in tests by analytic terrains (`Flat`, `Slope`, `JumpRamp`, `VerticalCylinder`). Each physical subsystem (math/presets, suspension, tyre + drivetrain, rider body + tricks, full simulator integration) is isolated in its own header/source pair and verified via strict TDD.
 
