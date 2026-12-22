@@ -12,6 +12,9 @@ add_library(MMBikeSimCore STATIC
     Source/MMBikeSimCore/Private/Drivetrain.cpp
     Source/MMBikeSimCore/Private/RiderBody.cpp
     Source/MMBikeSimCore/Private/BikeSimulator.cpp
+    Source/MMBikeSimCore/Private/TerrainProxy.cpp
+    Source/MMBikeSimCore/Private/StuntSystem.cpp
+    Source/MMBikeSimCore/Private/SessionTools.cpp
 )
 
 target_include_directories(MMBikeSimCore
@@ -36,6 +39,9 @@ add_executable(mmbikesim_tests
     Source/MMBikeSimTests/TestTyreAndDrivetrain.cpp
     Source/MMBikeSimTests/TestRiderAndPreload.cpp
     Source/MMBikeSimTests/TestFullSimAndGates.cpp
+    Source/MMBikeSimTests/TestTerrainProxy.cpp
+    Source/MMBikeSimTests/TestStuntAndCombo.cpp
+    Source/MMBikeSimTests/TestSessionTools.cpp
 )
 
 target_link_libraries(mmbikesim_tests PRIVATE MMBikeSimCore)

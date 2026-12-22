@@ -234,10 +234,12 @@ FSimStepEvents BikeSimulator::Step(
         const float GyroTorqueY = -(Bike.RearSusp.WheelInertiaKgM2 * Drive.DeltaRearWheelSpinRadS) / Dt;
         ControlTorqueLocal.Y += Clamp(GyroTorqueY * GyroGain, -6000.0f, 6000.0f);
 
-        // Landing assist gentle leveling when player releases tricks/pitch near touchdown
+        // Landing assist gentle roll & pitch leveling when player releases tricks near touchdown
         if (Cfg.Assists.LandingAssist > 0.0f && State.ActiveTrickId == 0 && State.LinearVel.Z < -1.5f) {
             const float RollErr = std::atan2(-BikeUp.Y, std::max(0.1f, BikeUp.Z));
-            ControlTorqueLocal.X += -RollErr * 180.0f * Cfg.Assists.LandingAssist;
+            const float PitchUpRad = std::asin(Clamp(BikeFwd.Z, -1.0f, 1.0f));
+            ControlTorqueLocal.X += (-RollErr * 180.0f - 30.0f * OmegaLocal.X) * Cfg.Assists.LandingAssist;
+            ControlTorqueLocal.Y += (PitchUpRad * 220.0f - 45.0f * OmegaLocal.Y) * Cfg.Assists.LandingAssist;
         }
     }
     TorqueWorld += State.Orientation.Rotate(ControlTorqueLocal);

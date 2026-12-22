@@ -98,7 +98,8 @@ FSuspensionQueryResult SolveSuspensionEnd(
         return Out;
     }
 
-    const float EffectiveDist = std::max(0.0f, BestDist - BestHit.RutDepth);
+    // ProbeWheelRay returns distance directly to the rut-displaced surface; RutDepth is kept on BestHit for telemetry/drag.
+    const float EffectiveDist = std::max(0.0f, BestDist);
     const float NewComp = Clamp(FullRayLen - EffectiveDist, 0.0f, Cfg.MaxTravelM);
     float CompVel = 0.0f;
     if (InOutWheel.bGrounded != 0) {

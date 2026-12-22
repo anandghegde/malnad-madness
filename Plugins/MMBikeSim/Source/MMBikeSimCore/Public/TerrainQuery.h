@@ -12,6 +12,7 @@ struct FGroundHit {
     float Wetness = 0.0f;
     float RutDepth = 0.0f;
     float RutSlopeLateral = 0.0f;
+    Vec3 RutGradWorld{};       // (-dRutDepth/dx, -dRutDepth/dy, 0) for heading-independent rut centering
     float Distance = 0.0f;
     bool bHit = false;
 };

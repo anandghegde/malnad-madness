@@ -78,7 +78,8 @@ FTyreForceResult SolveTyreForces(
     // Rolling resistance + mud/sand sinkage drag + gentle rut-trough centering
     const float DragCoeff = Surf.RollingDrag * Cfg.Tyre.DragScale[SurfIdx] + Surf.SinkageMeters * 0.45f;
     const float FDrag = (std::fabs(VLong) > 0.05f) ? (-std::copysign(DragCoeff * NormalForceN, VLong)) : 0.0f;
-    const float FRutLat = -Hit.RutSlopeLateral * NormalForceN * 0.30f;
+    const float RutLatSlope = Hit.RutSlopeLateral + Dot(Hit.RutGradWorld, TLat);
+    const float FRutLat = -RutLatSlope * NormalForceN * 0.30f;
 
     Out.ForceWorld = TLong * (Fx + FDrag) + TLat * (Fy + FRutLat);
     Out.TyreReactionTorqueNm = Fx * WheelRadiusM;

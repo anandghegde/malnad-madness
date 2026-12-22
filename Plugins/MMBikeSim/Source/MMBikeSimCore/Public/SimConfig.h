@@ -1,5 +1,6 @@
 #pragma once
 
+#include "MMBikeSimApi.h"
 #include "SimTypes.h"
 #include <array>
 
@@ -127,10 +128,10 @@ struct FSimConfig {
     }
 };
 
-FBikePhysicsConfig MakeBikePreset(EBikeClass Class);
-FTyreCompoundConfig MakeTyreCompoundPreset(ETyreCompound Compound);
-FAssistConfig MakeAssistPreset(EControlPreset Preset);
-FSimConfig MakeDefaultSimConfig(EBikeClass BikeClass, EControlPreset ControlPreset,
-                                ETyreCompound Compound = ETyreCompound::Intermediate);
+MMBIKESIMCORE_API FBikePhysicsConfig MakeBikePreset(EBikeClass Class);
+MMBIKESIMCORE_API FTyreCompoundConfig MakeTyreCompoundPreset(ETyreCompound Compound);
+MMBIKESIMCORE_API FAssistConfig MakeAssistPreset(EControlPreset Preset);
+MMBIKESIMCORE_API FSimConfig MakeDefaultSimConfig(EBikeClass BikeClass, EControlPreset ControlPreset,
+                                                  ETyreCompound Compound = ETyreCompound::Intermediate);
 
 } // namespace mm::sim

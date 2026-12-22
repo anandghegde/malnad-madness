@@ -6,7 +6,7 @@
 
 namespace mm::sim {
 
-class BikeSimulator {
+class MMBIKESIMCORE_API BikeSimulator {
 public:
     static FSimState MakeInitialState(const Vec3& Pos, const Quat& Orient, const FSimConfig& Cfg);
 

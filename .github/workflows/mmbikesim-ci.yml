@@ -1,0 +1,43 @@
+name: MMBikeSim CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS ARM64 (Clang)
+            os: macos-latest
+            generator: Ninja
+          - name: Windows x64 (MSVC)
+            os: windows-latest
+            generator: Visual Studio 17 2022
+
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Ninja (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ninja
+
+      - name: Configure CMake
+        run: |
+          cmake -S Plugins/MMBikeSim -B Plugins/MMBikeSim/build -G "${{ matrix.generator }}" -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build (Release)
+        run: |
+          cmake --build Plugins/MMBikeSim/build --config Release
+
+      - name: Run Physics Gates & Microbenchmarks (CTest)
+        run: |
+          ctest --test-dir Plugins/MMBikeSim/build -C Release --output-on-failure -V

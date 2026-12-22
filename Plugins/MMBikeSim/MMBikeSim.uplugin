@@ -1,0 +1,28 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0",
+	"FriendlyName": "MMBikeSim",
+	"Description": "Custom 240 Hz dirt-bike and coupled rider physics simulation for Malnad Madness.",
+	"Category": "Physics",
+	"CreatedBy": "Malnad Madness Team",
+	"CreatedByURL": "",
+	"DocsURL": "",
+	"MarketplaceURL": "",
+	"CanContainContent": false,
+	"IsBetaVersion": true,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "MMBikeSimCore",
+			"Type": "Runtime",
+			"LoadingPhase": "PreDefault"
+		},
+		{
+			"Name": "MMBikeSimUE",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}
